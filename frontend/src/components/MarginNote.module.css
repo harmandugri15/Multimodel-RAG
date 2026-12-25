@@ -1,0 +1,94 @@
+.note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+  padding: var(--space-xs);
+  border-radius: var(--radius-paper);
+  border: 1px solid transparent;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  color: var(--color-margin-fg);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--dur-state) var(--ease-state), border-color var(--dur-state) var(--ease-state);
+}
+
+.note:hover,
+.note.highlighted {
+  background: var(--color-mark-bg);
+  color: var(--color-mark-fg);
+}
+
+.note.active {
+  border-color: var(--color-primary);
+}
+
+.thumb {
+  width: 34px;
+  height: 42px;
+  min-width: 34px;
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--color-muted);
+}
+
+.thumb.image {
+  width: 42px;
+  height: 32px;
+  min-width: 42px;
+}
+
+.thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 2px;
+}
+
+.topLine {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.num {
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.note:hover .num,
+.note.highlighted .num {
+  color: var(--color-mark-fg);
+}
+
+.name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--color-text);
+}
+
+.note:hover .name,
+.note.highlighted .name {
+  color: var(--color-mark-fg);
+}
+
+.loc {
+  font-size: 13px;
+}

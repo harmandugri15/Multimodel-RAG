@@ -1,0 +1,42 @@
+# Python / Virtual Environments
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Runtime Data, Vector Store, Databases & Uploaded Documents
+backend/data/
+*.db
+*.sqlite
+*.sqlite3
+*.qdrant
+
+# Local Documents / PRDs
+*.pdf
+*.docx
+*.pptx
+
+# Node / Frontend Build
+node_modules/
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

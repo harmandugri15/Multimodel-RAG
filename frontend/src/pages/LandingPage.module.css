@@ -1,0 +1,234 @@
+.page {
+  min-height: 100vh;
+  background: var(--color-table);
+  color: var(--color-text);
+  padding: var(--space-lg) var(--space-xl) var(--space-xxl);
+}
+
+.topbar {
+  max-width: 1120px;
+  margin: 0 auto var(--space-xxl);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand {
+  font-family: var(--font-ui);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.navActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.hero {
+  max-width: 1120px;
+  margin: 0 auto var(--space-xxl);
+}
+
+.headline {
+  font-family: var(--font-ui);
+  font-size: 56px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  font-variation-settings: "wdth" 118;
+  max-width: 16ch;
+  margin-bottom: var(--space-lg);
+}
+
+.ctaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-xl);
+}
+
+.primaryBtn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  border: none;
+  background: var(--color-btn-primary-bg);
+  color: var(--color-btn-primary-fg);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.secondaryBtn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-rule);
+  background: var(--color-sheet);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.demoBox {
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-paper);
+  padding: var(--space-lg);
+  display: flex;
+  gap: var(--space-lg);
+  align-items: flex-start;
+}
+
+.demoTranscript {
+  flex: 1;
+  min-width: 0;
+}
+
+.sections {
+  max-width: 1120px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xxl);
+}
+
+.modalityRow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-xl);
+  align-items: center;
+  padding-top: var(--space-xl);
+  border-top: 1px solid var(--color-rule);
+}
+
+.modalityRow.reverse .modalityCopy {
+  order: 2;
+}
+
+.modalityTitle {
+  font-family: var(--font-ui);
+  font-size: 24px;
+  font-weight: 650;
+  font-variation-settings: "wdth" 110;
+  margin-bottom: var(--space-sm);
+}
+
+.modalityText {
+  font-family: var(--font-answer);
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--color-muted);
+  max-width: 52ch;
+}
+
+.shapePage {
+  width: 220px;
+  aspect-ratio: 3 / 4;
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-paper);
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.shapePhoto {
+  width: 320px;
+  aspect-ratio: 4 / 3;
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-paper);
+  position: relative;
+  padding: var(--space-md);
+}
+
+.shapeWave {
+  width: 100%;
+  height: 96px;
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-paper);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-md);
+  gap: 4px;
+}
+
+.bar {
+  flex: 1;
+  background: var(--color-rule);
+  border-radius: 1px;
+}
+
+.bar.marked {
+  background: var(--color-marker);
+}
+
+.shapeVideo {
+  width: 360px;
+  aspect-ratio: 16 / 9;
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-paper);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: var(--space-sm);
+}
+
+.timeline {
+  height: 8px;
+  background: var(--color-rule);
+  border-radius: var(--radius-paper);
+  position: relative;
+}
+
+.timelineSpan {
+  position: absolute;
+  left: 38%;
+  width: 22%;
+  height: 100%;
+  background: var(--color-marker);
+}
+
+.footer {
+  max-width: 1120px;
+  margin: var(--space-xxl) auto 0;
+  padding-top: var(--space-lg);
+  border-top: 1px solid var(--color-rule);
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.footer a {
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .headline {
+    font-size: 40px;
+  }
+  .demoBox,
+  .modalityRow {
+    grid-template-columns: 1fr;
+    flex-direction: column;
+  }
+  .modalityRow.reverse .modalityCopy {
+    order: 0;
+  }
+}

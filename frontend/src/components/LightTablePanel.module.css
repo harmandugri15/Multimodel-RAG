@@ -1,0 +1,210 @@
+.panel {
+  width: 48%;
+  min-width: 420px;
+  height: 100%;
+  background: var(--color-sheet);
+  border-left: 1px solid var(--color-rule);
+  box-shadow: var(--shadow-lifted);
+  display: flex;
+  flex-direction: column;
+  z-index: 30;
+}
+
+.header {
+  padding: 12px var(--space-md);
+  border-bottom: 1px solid var(--color-rule);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.titleGroup {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.fileName {
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.location {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--color-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.ctrlBtn {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-rule);
+  background: var(--color-sheet);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.ctrlBtn:hover:not(:disabled) {
+  border-color: var(--color-text);
+}
+
+.ctrlBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.notice {
+  padding: var(--space-sm) var(--space-md);
+  border-bottom: 1px solid var(--color-rule);
+  background: var(--color-table);
+  color: var(--color-muted);
+  font-size: 13px;
+}
+
+.body {
+  flex: 1;
+  overflow: auto;
+  padding: var(--space-lg);
+  background: var(--color-table);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.paperSheet {
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-paper);
+  padding: var(--space-md);
+  max-width: 100%;
+  position: relative;
+}
+
+.imageWrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  border-radius: var(--radius-paper);
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+}
+
+.imageWrap img {
+  display: block;
+  max-width: 100%;
+  max-height: 70vh;
+  transform-origin: center center;
+  transition: transform var(--dur-state) var(--ease-state);
+}
+
+.cropBox {
+  position: absolute;
+  pointer-events: none;
+}
+
+.corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+}
+
+.tl {
+  top: 0;
+  left: 0;
+  border-top: 3px solid var(--color-marker);
+  border-left: 3px solid var(--color-marker);
+  outline: 1px solid var(--color-primary);
+}
+
+.tr {
+  top: 0;
+  right: 0;
+  border-top: 3px solid var(--color-marker);
+  border-right: 3px solid var(--color-marker);
+  outline: 1px solid var(--color-primary);
+}
+
+.bl {
+  bottom: 0;
+  left: 0;
+  border-bottom: 3px solid var(--color-marker);
+  border-left: 3px solid var(--color-marker);
+  outline: 1px solid var(--color-primary);
+}
+
+.br {
+  bottom: 0;
+  right: 0;
+  border-bottom: 3px solid var(--color-marker);
+  border-right: 3px solid var(--color-marker);
+  outline: 1px solid var(--color-primary);
+}
+
+.zoomBar {
+  display: flex;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+
+.askSelectionBtn {
+  position: sticky;
+  bottom: var(--space-md);
+  margin-top: var(--space-md);
+  height: 40px;
+  padding: 0 var(--space-md);
+  border-radius: var(--radius-control);
+  border: none;
+  background: var(--color-btn-primary-bg);
+  color: var(--color-btn-primary-fg);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  box-shadow: var(--shadow-lifted);
+}
+
+.quoteBlock {
+  font-family: var(--font-answer);
+  font-size: 16px;
+  line-height: 1.65;
+  color: var(--color-text);
+  white-space: pre-wrap;
+  max-width: 65ch;
+}
+
+@media (max-width: 1279px) {
+  .panel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 62%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .panel {
+    width: 100%;
+    min-width: 0;
+  }
+}

@@ -1,0 +1,92 @@
+:root {
+  /* Core Palette */
+  --color-primary: #182241;
+  --color-on-primary: #FFFFFF;
+  --color-marker: #FFE04A;
+  --color-on-marker: #182241;
+
+  /* Light Mode (default) */
+  --color-table: #ECEFF1;
+  --color-sheet: #FFFFFF;
+  --color-text: #182241;
+  --color-muted: #596176;
+  --color-rule: #D3D8DE;
+  --color-danger: #B8321C;
+
+  /* Semantic Component Mapping */
+  --color-btn-primary-bg: var(--color-primary);
+  --color-btn-primary-fg: var(--color-on-primary);
+  --color-margin-bg: var(--color-table);
+  --color-margin-fg: var(--color-muted);
+  --color-mark-bg: var(--color-marker);
+  --color-mark-fg: var(--color-on-marker);
+  --color-focus-ring: #182241;
+
+  /* Typography */
+  --font-ui: 'Archivo Variable', system-ui, -apple-system, sans-serif;
+  --font-answer: 'Literata Variable', Georgia, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Radii */
+  --radius-paper: 2px;
+  --radius-control: 8px;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-xxl: 72px;
+  --width-shelf: 256px;
+  --width-measure: 660px;
+  --width-notes: 232px;
+
+  /* Elevation (picked-up surfaces only) */
+  --shadow-lifted: 0 24px 48px -24px rgb(24 34 65 / 0.35);
+
+  /* Motion */
+  --dur-state: 120ms;
+  --ease-state: ease-out;
+  --dur-mark: 240ms;
+  --ease-mark: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur-enter: 280ms;
+  --ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --dur-exit: 180ms;
+  --ease-exit: ease-in;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-table: #121B33;
+    --color-sheet: #1A2442;
+    --color-text: #E8EBF2;
+    --color-muted: #A3ABC2;
+    --color-rule: #2C375A;
+    --color-danger: #FF8F7A;
+    --color-btn-primary-bg: #E8EBF2;
+    --color-btn-primary-fg: #182241;
+    --color-focus-ring: #E8EBF2;
+  }
+}
+
+:root[data-theme="dark"] {
+  --color-table: #121B33;
+  --color-sheet: #1A2442;
+  --color-text: #E8EBF2;
+  --color-muted: #A3ABC2;
+  --color-rule: #2C375A;
+  --color-danger: #FF8F7A;
+  --color-btn-primary-bg: #E8EBF2;
+  --color-btn-primary-fg: #182241;
+  --color-focus-ring: #E8EBF2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-state: 0ms;
+    --dur-mark: 0ms;
+    --dur-enter: 0ms;
+    --dur-exit: 0ms;
+  }
+}

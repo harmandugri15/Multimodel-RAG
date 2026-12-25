@@ -1,0 +1,127 @@
+.wrap {
+  padding: var(--space-md) var(--space-lg) var(--space-lg);
+  background: var(--color-table);
+  border-top: 1px solid var(--color-rule);
+}
+
+.sheet {
+  max-width: var(--width-measure);
+  background: var(--color-sheet);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius-control);
+  padding: 12px var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.sheet:focus-within {
+  border-color: var(--color-primary);
+}
+
+.textarea {
+  width: 100%;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  line-height: 1.5;
+  max-height: 170px;
+}
+
+.textarea::placeholder {
+  color: var(--color-muted);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.leftControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.attachBtn {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-rule);
+  background: var(--color-sheet);
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.attachBtn:hover {
+  border-color: var(--color-text);
+}
+
+.scopeLabel {
+  font-size: 13px;
+  color: var(--color-muted);
+}
+
+.modeSelect {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-rule);
+  background: var(--color-sheet);
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.clearScopeBtn {
+  background: transparent;
+  border: none;
+  color: var(--color-muted);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  cursor: pointer;
+  text-decoration: underline;
+  padding: 0 4px;
+}
+
+.clearScopeBtn:hover {
+  color: var(--color-text);
+}
+
+.sendBtn {
+  height: 40px;
+  padding: 0 18px;
+  border-radius: var(--radius-control);
+  border: none;
+  background: var(--color-btn-primary-bg);
+  color: var(--color-btn-primary-fg);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sendBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.stopBtn {
+  background: var(--color-danger);
+  color: var(--color-on-primary);
+}

@@ -11,9 +11,13 @@
   "dependencies": {
     "@fontsource-variable/archivo": "^5.3.1",
     "@fontsource-variable/literata": "^5.3.1",
+    "@hugeicons/core-free-icons": "^4.5.1",
+    "@hugeicons/react": "^1.1.11",
     "@phosphor-icons/react": "^2.1.10",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
     "lucide-react": "^0.460.0",
-    "motion": "^15.0.3",
+    "motion": "^12.43.0",
     "pdfjs-dist": "^4.10.38",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
@@ -21,10 +25,13 @@
     "react-pdf": "^9.2.1",
     "react-router-dom": "^7.18.8",
     "remark-gfm": "^4.0.1",
+    "tailwind-merge": "^3.7.3",
     "unist-util-visit": "^5.2.0"
   },
   "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-react": "^4.3.4",
+    "tailwindcss": "^4.3.5",
     "vite": "^5.4.11"
   }
 }

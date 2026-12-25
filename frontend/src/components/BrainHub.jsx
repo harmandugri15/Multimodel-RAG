@@ -1,10 +1,15 @@
-import { useRef, useState } from "react";
-import { ArrowsClockwise, Trash } from "@phosphor-icons/react";
-
-function firstLetter(name = "") {
-  const ch = name.trim().charAt(0);
-  return ch ? ch.toUpperCase() : "F";
-}
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import {
+  ArrowsClockwise,
+  Brain,
+  Check,
+  FileText,
+  Image as ImageIcon,
+  Plus,
+  Trash,
+  X,
+} from "@phosphor-icons/react";
 
 const STAGE_LABELS = {
   queued: "Queued...",
@@ -28,27 +33,8 @@ export default function BrainHub({
   onDeleteFile,
 }) {
   const fileRef = useRef(null);
-  const [scattered, setScattered] = useState(false);
-  const [hoveredFile, setHoveredFile] = useState(null);
+  const [modalOpen, setModalOpen] = useState(false);
 
-  const cx = 124;
-  const cy = 104;
-  const radius = 76;
-
-  const visibleFiles = files.slice(0, 8);
-  const positioned = visibleFiles.map((f, idx) => {
-    const angle = (-Math.PI / 2) + (idx * 2 * Math.PI) / Math.max(visibleFiles.length, 1);
-    const isSelected = selectedFileIds.includes(f.id);
-    const r = isSelected ? radius - 10 : radius;
-    return {
-      file: f,
-      isSelected,
-      x: cx + r * Math.cos(angle),
-      y: cy + r * Math.sin(angle),
-    };
-  });
-
-  // Detect any currently processing file so loading animation is always visible
   const busyEntry = files
     .map((f) => ({ file: f, job: jobs[f.id] }))
     .find(
@@ -60,27 +46,19 @@ export default function BrainHub({
 
   const isAnyBusy = uploading || Boolean(busyEntry);
 
-  const activeDetail =
-    hoveredFile ||
-    busyEntry?.file ||
-    files.find((f) => selectedFileIds.includes(f.id)) ||
-    null;
-  const activeJob = activeDetail ? jobs[activeDetail.id] : null;
-  const isActiveBusy =
-    activeJob && activeJob.status !== "completed" && activeJob.status !== "failed";
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e) => {
+      if (e.key === "Escape") setModalOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [modalOpen]);
 
   return (
     <div
       className="brain-hub-wrap"
-      onMouseEnter={() => setScattered(true)}
-      onMouseLeave={() => {
-        setScattered(false);
-        setHoveredFile(null);
-      }}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setScattered(true);
-      }}
+      onDragOver={(e) => e.preventDefault()}
       onDrop={(e) => {
         e.preventDefault();
         if (!uploading && e.dataTransfer.files?.length) {
@@ -101,95 +79,37 @@ export default function BrainHub({
         )}
       </div>
 
-      <div className="brain-scatter-stage">
-        <svg className="brain-scatter-svg" viewBox="0 0 248 208">
-          {scattered &&
-            positioned.map((node) => (
-              <line
-                key={node.file.id}
-                x1={cx}
-                y1={cy}
-                x2={node.x}
-                y2={node.y}
-                className={node.isSelected ? "brain-link connected" : "brain-link"}
-              />
-            ))}
-        </svg>
-
-        {/* Central Brain Core with spinning loader ring when uploading/chunking/indexing */}
+      {/* Big Centered Brain Icon in Sidebar (no scrolling) */}
+      <div className="brain-sidebar-center">
         <button
           type="button"
-          className={`brain-core ${selectedFileIds.length > 0 ? "active" : ""} ${
+          className={`brain-big-orb ${selectedFileIds.length > 0 ? "active" : ""} ${
             isAnyBusy ? "busy" : ""
           }`}
-          style={{ left: `${cx}px`, top: `${cy}px` }}
-          onClick={() => !uploading && fileRef.current?.click()}
-          title="Hover to scatter files · Click or drop to upload"
+          onClick={() => setModalOpen(true)}
+          title="Click to open Knowledge Brain connectivity popup"
         >
           {isAnyBusy && <span className="brain-spinner-ring" />}
-          <svg
-            width="28"
-            height="28"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.7"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24 2.5 2.5 0 0 1 4.44-1.54" />
-            <path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24 2.5 2.5 0 0 0-4.44-1.54" />
-          </svg>
-          <span className="brain-core-count">
+          <Brain size={44} weight="duotone" />
+          <span className="brain-big-count">
             {uploading
               ? "..."
               : busyEntry?.job
               ? `${busyEntry.job.progress || 5}%`
-              : `${selectedFileIds.length || files.length}`}
+              : `${selectedFileIds.length}/${files.length}`}
           </span>
         </button>
 
-        {/* Clean Monogram First-Letter Bubbles */}
-        {positioned.map((node, idx) => {
-          const f = node.file;
-          const job = jobs[f.id];
-          const busy = job && job.status !== "completed" && job.status !== "failed";
-          return (
-            <button
-              key={f.id}
-              type="button"
-              className={`orbit-node scatter-node ${scattered ? "open" : ""} ${
-                node.isSelected ? "connected" : ""
-              } ${busy ? "busy" : ""} ${f.kind}`}
-              style={{
-                left: `${scattered ? node.x : cx}px`,
-                top: `${scattered ? node.y : cy}px`,
-                transitionDelay: scattered ? `${idx * 26}ms` : "0ms",
-              }}
-              onClick={() => onToggleFile(f.id)}
-              onMouseEnter={() => setHoveredFile(f)}
-              title={`${f.name} — click to ${node.isSelected ? "disconnect" : "connect"}`}
-            >
-              {busy ? (
-                <span className="orbit-pct">{job.progress || 5}%</span>
-              ) : (
-                <span className="orbit-monogram">{firstLetter(f.name)}</span>
-              )}
-            </button>
-          );
-        })}
-
-        <input
-          ref={fileRef}
-          type="file"
-          multiple
-          hidden
-          accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp"
-          onChange={(e) => {
-            if (e.target.files?.length) onUploadFiles(Array.from(e.target.files));
-            e.target.value = "";
-          }}
-        />
+        <div className="brain-sidebar-caption">
+          <strong>
+            {selectedFileIds.length > 0
+              ? `${selectedFileIds.length} ${
+                  selectedFileIds.length === 1 ? "file" : "files"
+                } connected`
+              : "No files connected"}
+          </strong>
+          <span>Click Brain to connect · Drop to upload</span>
+        </div>
       </div>
 
       {/* Live Loading Bar when uploading/chunking/indexing */}
@@ -214,42 +134,226 @@ export default function BrainHub({
         </div>
       )}
 
-      {/* Full Filename & Actions Bar */}
-      {activeDetail && (
-        <div className="brain-detail-bar">
-          <div className="brain-detail-info">
-            <div className="brain-detail-name" title={activeDetail.name}>
-              {activeDetail.name}
-            </div>
-            <div className="brain-detail-meta">
-              {isActiveBusy
-                ? `${STAGE_LABELS[activeJob.stage] || activeJob.stage} (${activeJob.progress || 0}%)`
-                : `${activeDetail.pageCount || 1}p · ${activeDetail.chunkCount || 0} chunks`}
-            </div>
-          </div>
-          <div className="brain-detail-actions">
-            <button
-              type="button"
-              className="icon-btn"
-              title="Re-index file"
-              onClick={() => onReindexFile(activeDetail)}
-            >
-              <ArrowsClockwise size={13} />
-            </button>
-            <button
-              type="button"
-              className="icon-btn danger"
-              title="Delete file"
-              onClick={() => {
-                if (hoveredFile?.id === activeDetail.id) setHoveredFile(null);
-                onDeleteFile(activeDetail);
+      <input
+        ref={fileRef}
+        type="file"
+        multiple
+        hidden
+        accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp"
+        onChange={(e) => {
+          if (e.target.files?.length) onUploadFiles(Array.from(e.target.files));
+          e.target.value = "";
+        }}
+      />
+
+      {/* Huawei Super-Device / Bluetooth Connectivity Popup */}
+      {modalOpen &&
+        createPortal(
+          <div
+            className="brain-modal-backdrop"
+            onClick={() => setModalOpen(false)}
+          >
+            <div
+              className="brain-modal"
+              onClick={(e) => e.stopPropagation()}
+              onDragOver={(e) => e.preventDefault()}
+              onDrop={(e) => {
+                e.preventDefault();
+                if (!uploading && e.dataTransfer.files?.length) {
+                  onUploadFiles(Array.from(e.dataTransfer.files));
+                }
               }}
             >
-              <Trash size={13} />
-            </button>
-          </div>
-        </div>
-      )}
+              <div className="brain-modal-header">
+                <div className="brain-modal-title-wrap">
+                  <span className="brain-modal-badge">
+                    <Brain size={18} weight="duotone" />
+                  </span>
+                  <div>
+                    <h3>Knowledge Brain</h3>
+                    <p>
+                      Click any document card to tether it to this chat, just like Bluetooth
+                      device pairing.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="brain-modal-header-actions">
+                  {files.length > 0 && (
+                    <button
+                      type="button"
+                      className="brain-modal-btn secondary"
+                      onClick={
+                        selectedFileIds.length > 0 ? onClearFiles : onSelectAllFiles
+                      }
+                    >
+                      {selectedFileIds.length > 0 ? "Disconnect all" : "Connect all"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="brain-modal-btn primary"
+                    onClick={() => !uploading && fileRef.current?.click()}
+                    disabled={uploading}
+                  >
+                    <Plus size={14} weight="bold" />
+                    <span>{uploading ? "Uploading..." : "Add files"}</span>
+                  </button>
+                  <button
+                    type="button"
+                    className="icon-btn"
+                    onClick={() => setModalOpen(false)}
+                    aria-label="Close popup"
+                  >
+                    <X size={16} />
+                  </button>
+                </div>
+              </div>
+
+              <div className="brain-modal-body">
+                {/* Left Huawei Hub Visual */}
+                <div className="brain-huawei-hub">
+                  <div className="brain-huawei-rings">
+                    <span className="huawei-ring r1" />
+                    <span className="huawei-ring r2" />
+                    <div
+                      className={`brain-huawei-core ${
+                        selectedFileIds.length > 0 ? "active" : ""
+                      }`}
+                    >
+                      {isAnyBusy && <span className="brain-spinner-ring" />}
+                      <Brain size={46} weight="duotone" />
+                    </div>
+                  </div>
+                  <div className="brain-huawei-status">
+                    <strong>
+                      {selectedFileIds.length} of {files.length} connected
+                    </strong>
+                    <span>
+                      {selectedFileIds.length > 0
+                        ? "Tethered to active chat"
+                        : "Select a document to search"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Right Connected Device Cards */}
+                <div className="brain-device-grid">
+                  {files.length === 0 ? (
+                    <div className="brain-modal-empty">
+                      No documents uploaded yet. Click <strong>Add files</strong> or drop
+                      PDFs, DOCX, PPTX, or images here.
+                    </div>
+                  ) : (
+                    files.map((file) => {
+                      const isConnected = selectedFileIds.includes(file.id);
+                      const job = jobs[file.id];
+                      const busy =
+                        job && job.status !== "completed" && job.status !== "failed";
+                      const isImg = file.kind === "image";
+
+                      return (
+                        <div
+                          key={file.id}
+                          className={`huawei-device-card ${
+                            isConnected ? "connected" : ""
+                          }`}
+                          onClick={() => onToggleFile(file.id)}
+                          role="button"
+                          tabIndex={0}
+                          onKeyDown={(e) => {
+                            if (e.key === "Enter" || e.key === " ") {
+                              e.preventDefault();
+                              onToggleFile(file.id);
+                            }
+                          }}
+                        >
+                          <div className="huawei-device-tether">
+                            <span
+                              className={`tether-dot ${isConnected ? "on" : ""}`}
+                            />
+                            <span
+                              className={`tether-line ${isConnected ? "on" : ""}`}
+                            />
+                          </div>
+
+                          <div className="huawei-device-icon">
+                            {isImg ? (
+                              <ImageIcon size={20} weight="duotone" />
+                            ) : (
+                              <FileText size={20} weight="duotone" />
+                            )}
+                          </div>
+
+                          <div className="huawei-device-info">
+                            <div className="huawei-device-name" title={file.name}>
+                              {file.name}
+                            </div>
+                            <div className="huawei-device-meta">
+                              {busy
+                                ? `${STAGE_LABELS[job.stage] || job.stage} (${
+                                    job.progress || 0
+                                  }%)`
+                                : `${(file.kind || "file").toUpperCase()} · ${
+                                    file.pageCount || 1
+                                  }p · ${file.chunkCount || 0} chunks`}
+                            </div>
+                          </div>
+
+                          <div className="huawei-device-right">
+                            <span
+                              className={`huawei-pair-pill ${
+                                isConnected ? "connected" : ""
+                              }`}
+                            >
+                              {isConnected ? (
+                                <>
+                                  <Check size={11} weight="bold" />
+                                  <span>Connected</span>
+                                </>
+                              ) : (
+                                <span>Connect</span>
+                              )}
+                            </span>
+
+                            <div
+                              className="brain-detail-actions"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              <button
+                                type="button"
+                                className="icon-btn"
+                                title="Re-index file"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onReindexFile(file);
+                                }}
+                              >
+                                <ArrowsClockwise size={13} />
+                              </button>
+                              <button
+                                type="button"
+                                className="icon-btn danger"
+                                title="Delete file"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onDeleteFile(file);
+                                }}
+                              >
+                                <Trash size={13} />
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }

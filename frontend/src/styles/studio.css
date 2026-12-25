@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   --bg: #F6F4EF;
   --bg-elevated: #ECE8DF;
@@ -81,10 +83,11 @@ button:active:not(:disabled) {
   overflow: hidden;
 }
 
-/* Left Glass Sidebar (matching ZAY-G layout in dark colors) */
+/* Left Glass Sidebar */
 .sidebar {
-  width: 272px;
-  min-width: 272px;
+  position: relative;
+  width: var(--sidebar-w, 276px);
+  min-width: var(--sidebar-w, 276px);
   background: linear-gradient(180deg, #ECE8DF 0%, #E7E2D6 68%, rgba(15, 118, 110, 0.09) 100%);
   border-right: 1px solid var(--border);
   display: flex;
@@ -94,7 +97,21 @@ button:active:not(:disabled) {
 }
 
 .sidebar.collapsed {
-  margin-left: -272px;
+  margin-left: calc(-1 * var(--sidebar-w, 276px));
+}
+
+.sidebar-resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 15;
+}
+
+.sidebar-resizer:hover {
+  background: rgba(15, 118, 110, 0.25);
 }
 
 .sidebar-header {
@@ -944,21 +961,23 @@ button:active:not(:disabled) {
   flex-direction: column;
   flex: 1;
   min-height: 0;
-  padding-bottom: 10px;
+  overflow-y: auto;
+  padding-bottom: 12px;
 }
 
 .brain-scatter-stage {
   position: relative;
+  flex-shrink: 0;
   width: 248px;
-  height: 216px;
-  margin: 0 auto;
+  height: 228px;
+  margin: 2px auto 6px;
 }
 
 .brain-scatter-svg {
   position: absolute;
   inset: 0;
   width: 248px;
-  height: 216px;
+  height: 228px;
   pointer-events: none;
 }
 
@@ -1075,12 +1094,12 @@ button:active:not(:disabled) {
 .brain-core {
   position: absolute;
   left: 124px;
-  top: 104px;
+  top: 114px;
   transform: translate(-50%, -50%);
-  width: 58px;
-  height: 58px;
+  width: 74px;
+  height: 74px;
   border-radius: 999px;
-  border: 1.5px solid #0F766E;
+  border: 2px solid #0F766E;
   background: #0F766E;
   color: #FFFFFF;
   display: flex;
@@ -1088,7 +1107,7 @@ button:active:not(:disabled) {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 6px 20px rgba(15, 118, 110, 0.28);
+  box-shadow: 0 8px 24px rgba(15, 118, 110, 0.28);
   z-index: 3;
 }
 
@@ -1131,8 +1150,8 @@ button:active:not(:disabled) {
 .orbit-node {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 44px;
-  height: 44px;
+  width: 38px;
+  height: 38px;
   border-radius: 999px;
   border: 1px solid var(--border-strong);
   background: #F6F4EF;
@@ -1186,35 +1205,648 @@ button:active:not(:disabled) {
   color: #a5b4fc;
 }
 
-.brain-detail-bar {
-  margin: 4px 12px 0;
-  padding: 7px 10px;
-  border-radius: 10px;
+/* Big Brain Trigger in Sidebar + Huawei Super-Device Connectivity Popup */
+.brain-sidebar-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 16px;
+  text-align: center;
+}
+
+.brain-big-orb {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 999px;
+  border: 2px solid rgba(15, 118, 110, 0.35);
   background: #F6F4EF;
-  border: 1px solid var(--border);
+  color: #0F766E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 28px rgba(24, 34, 33, 0.1);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.brain-big-orb:hover {
+  transform: scale(1.06);
+  border-color: #0F766E;
+  box-shadow: 0 14px 34px rgba(15, 118, 110, 0.24);
+}
+
+.brain-big-orb.active {
+  background: #0F766E;
+  border-color: #0F766E;
+  color: #FFFFFF;
+  box-shadow: 0 14px 34px rgba(15, 118, 110, 0.32);
+}
+
+.brain-big-orb.active::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(15, 118, 110, 0.4);
+  animation: brainSonar 2.2s ease-out infinite;
+  pointer-events: none;
+}
+
+.brain-big-count {
+  position: absolute;
+  bottom: -2px;
+  right: -2px;
+  min-width: 26px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: #16A34A;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #ECE8DF;
+}
+
+.brain-sidebar-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brain-sidebar-caption strong {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #182221;
+}
+
+.brain-sidebar-caption span {
+  font-size: 11px;
+  color: #5C6B68;
+}
+
+/* Huawei Super-Device Modal */
+.brain-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: rgba(24, 34, 33, 0.42);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  animation: modalFadeIn 0.16s ease-out;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.brain-modal {
+  width: min(780px, 96vw);
+  max-height: 84vh;
+  border-radius: 22px;
+  background: #F6F4EF;
+  border: 1px solid rgba(24, 34, 33, 0.14);
+  box-shadow: 0 28px 70px rgba(24, 34, 33, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: #182221;
+}
+
+.brain-modal-header {
+  padding: 18px 22px;
+  background: #ECE8DF;
+  border-bottom: 1px solid rgba(24, 34, 33, 0.1);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brain-modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brain-modal-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: #0F766E;
+  color: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.brain-modal-title-wrap h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: #182221;
+}
+
+.brain-modal-title-wrap p {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #5C6B68;
+}
+
+.brain-modal-header-actions {
+  display: flex;
+  align-items: center;
   gap: 8px;
 }
 
-.brain-detail-info {
-  min-width: 0;
-  flex: 1;
+.brain-modal-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
 }
 
-.brain-detail-name {
+.brain-modal-btn.primary {
+  background: #0F766E;
+  color: #FFFFFF;
+}
+
+.brain-modal-btn.primary:hover:not(:disabled) {
+  background: #115E59;
+}
+
+.brain-modal-btn.secondary {
+  background: #F6F4EF;
+  color: #182221;
+  border-color: rgba(24, 34, 33, 0.16);
+}
+
+.brain-modal-body {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: 20px;
+  padding: 22px;
+  overflow-y: auto;
+}
+
+.brain-huawei-hub {
+  border-radius: 18px;
+  background: linear-gradient(160deg, #ECE8DF 0%, rgba(15, 118, 110, 0.12) 100%);
+  border: 1px solid rgba(24, 34, 33, 0.1);
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.brain-huawei-rings {
+  position: relative;
+  width: 148px;
+  height: 148px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.huawei-ring {
+  position: absolute;
+  border-radius: 999px;
+  border: 1.5px dashed rgba(15, 118, 110, 0.3);
+  pointer-events: none;
+}
+
+.huawei-ring.r1 {
+  inset: 14px;
+}
+
+.huawei-ring.r2 {
+  inset: 0;
+  border-color: rgba(15, 118, 110, 0.18);
+}
+
+.brain-huawei-core {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  border-radius: 999px;
+  background: #F6F4EF;
+  border: 2px solid rgba(15, 118, 110, 0.4);
+  color: #0F766E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 28px rgba(15, 118, 110, 0.18);
+}
+
+.brain-huawei-core.active {
+  background: #0F766E;
+  border-color: #0F766E;
+  color: #FFFFFF;
+}
+
+.brain-huawei-status {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.brain-huawei-status strong {
+  font-size: 13.5px;
+  color: #182221;
+}
+
+.brain-huawei-status span {
   font-size: 11.5px;
-  font-weight: 600;
-  color: var(--text);
+  color: #5C6B68;
+}
+
+.brain-device-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brain-modal-empty {
+  padding: 36px 20px;
+  border-radius: 14px;
+  border: 1px dashed rgba(24, 34, 33, 0.2);
+  text-align: center;
+  color: #5C6B68;
+  font-size: 13px;
+}
+
+.huawei-device-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ECE8DF;
+  border: 1.5px solid rgba(24, 34, 33, 0.11);
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.16s ease, background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+.huawei-device-card:hover {
+  transform: translateY(-1px);
+  border-color: rgba(15, 118, 110, 0.45);
+}
+
+.huawei-device-card.connected {
+  background: rgba(15, 118, 110, 0.1);
+  border-color: #0F766E;
+  box-shadow: 0 6px 20px rgba(15, 118, 110, 0.12);
+}
+
+.huawei-device-tether {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.tether-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: rgba(24, 34, 33, 0.24);
+}
+
+.tether-dot.on {
+  background: #16A34A;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.22);
+}
+
+.tether-line {
+  width: 16px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(24, 34, 33, 0.16);
+}
+
+.tether-line.on {
+  background: #0F766E;
+}
+
+.huawei-device-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #F6F4EF;
+  border: 1px solid rgba(24, 34, 33, 0.1);
+  color: #0F766E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.huawei-device-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.huawei-device-name {
+  font-size: 13px;
+  font-weight: 650;
+  color: #182221;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.brain-detail-meta {
+.huawei-device-meta {
+  font-size: 11.5px;
+  color: #5C6B68;
+  margin-top: 2px;
+}
+
+.huawei-device-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.huawei-pair-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #F6F4EF;
+  color: #5C6B68;
+  border: 1px solid rgba(24, 34, 33, 0.14);
+}
+
+.huawei-pair-pill.connected {
+  background: #0F766E;
+  color: #FFFFFF;
+  border-color: #0F766E;
+}
+
+@media (max-width: 680px) {
+  .brain-modal-body {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Knowledge Brain Upload Bar + React Bits AnimatedList */
+.brain-upload-bar {
+  margin: 0 12px 8px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px dashed rgba(15, 118, 110, 0.35);
+  background: #F6F4EF;
+  color: #182221;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+}
+
+.brain-upload-bar:hover:not(:disabled) {
+  border-color: #0F766E;
+  background: rgba(15, 118, 110, 0.08);
+}
+
+.brain-upload-orb {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.12);
+  color: #0F766E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.brain-upload-orb.active {
+  background: #0F766E;
+  color: #FFFFFF;
+}
+
+.brain-upload-copy {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.brain-upload-copy strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #182221;
+}
+
+.brain-upload-copy small {
   font-size: 10.5px;
-  color: var(--muted);
+  color: #5C6B68;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brain-upload-plus {
+  color: #0F766E;
+  flex-shrink: 0;
+}
+
+.brain-empty-hint {
+  margin: 4px 12px;
+  padding: 12px;
+  border-radius: 10px;
+  background: rgba(24, 34, 33, 0.04);
+  color: #5C6B68;
+  font-size: 11.5px;
+  text-align: center;
+}
+
+.brain-animated-list-wrap {
+  flex: 1;
+  min-height: 0;
+  padding: 0 10px;
+}
+
+.brain-list-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 11px;
+  background: #F6F4EF;
+  border: 1px solid rgba(24, 34, 33, 0.11);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.brain-list-row:hover {
+  border-color: rgba(15, 118, 110, 0.4);
+}
+
+.brain-list-row.connected {
+  background: rgba(15, 118, 110, 0.1);
+  border-color: rgba(15, 118, 110, 0.45);
+}
+
+.brain-row-check {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(24, 34, 33, 0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #FFFFFF;
+  color: #FFFFFF;
+}
+
+.brain-row-check.checked {
+  background: #0F766E;
+  border-color: #0F766E;
+}
+
+.brain-row-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.brain-row-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #182221;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brain-row-meta {
+  font-size: 10.5px;
+  color: #5C6B68;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brain-hover-popup {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 224px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #F6F4EF;
+  border: 1px solid rgba(15, 118, 110, 0.35);
+  box-shadow: 0 14px 32px rgba(24, 34, 33, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  z-index: 20;
+  animation: popupFadeIn 0.14s ease-out;
+}
+
+@keyframes popupFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) scale(1);
+  }
+}
+
+.orbit-node.hovered {
+  border-color: #0F766E;
+  box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.22);
+}
+
+.brain-snapshot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.brain-snapshot-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.brain-kind-badge {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: #ECE8DF;
+  color: #182221;
+  border: 1px solid rgba(24, 34, 33, 0.12);
+}
+
+.brain-status-pill {
+  font-size: 10px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(24, 34, 33, 0.12);
+  background: rgba(24, 34, 33, 0.06);
+  color: #182221;
+  cursor: pointer;
+}
+
+.brain-status-pill.connected {
+  background: rgba(15, 118, 110, 0.14);
+  color: #0F766E;
+}
+
+.brain-snapshot-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #182221;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+
+.brain-snapshot-meta {
+  font-size: 11px;
+  color: #5C6B68;
 }
 
 .brain-detail-actions {

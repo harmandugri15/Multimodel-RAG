@@ -153,9 +153,19 @@ function ChatWorkspace() {
   }
 
   async function handleDeleteFile(file) {
-    await deleteFile(file.id);
-    setSelectedFileIds((prev) => prev.filter((id) => id !== file.id));
-    refreshAll();
+    try {
+      await deleteFile(file.id);
+      setFiles((prev) => prev.filter((f) => f.id !== file.id));
+      setSelectedFileIds((prev) => prev.filter((id) => id !== file.id));
+      setJobs((prev) => {
+        const next = { ...prev };
+        delete next[file.id];
+        return next;
+      });
+      await refreshAll();
+    } catch (err) {
+      alert(err.message || "Failed to delete file.");
+    }
   }
 
   function updateTurns(updater) {

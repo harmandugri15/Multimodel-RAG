@@ -72,15 +72,36 @@ export default function StudioSidebar({
   onDeleteFile,
 }) {
   const [search, setSearch] = useState("");
+  const [sidebarWidth, setSidebarWidth] = useState(276);
+  const draggingRef = useRef(false);
   const navigate = useNavigate();
-  const fileRef = useRef(null);
+
+  const startResize = (e) => {
+    e.preventDefault();
+    draggingRef.current = true;
+    const onMove = (ev) => {
+      if (!draggingRef.current) return;
+      const next = Math.max(240, Math.min(440, ev.clientX));
+      setSidebarWidth(next);
+    };
+    const onUp = () => {
+      draggingRef.current = false;
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+    };
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+  };
 
   const q = search.trim().toLowerCase();
   const visibleChats = chats.filter((c) => c.title.toLowerCase().includes(q));
   const visibleFiles = files.filter((f) => f.name.toLowerCase().includes(q));
 
   return (
-    <aside className={`sidebar ${open ? "" : "collapsed"}`}>
+    <aside
+      className={`sidebar ${open ? "" : "collapsed"}`}
+      style={{ "--sidebar-w": `${sidebarWidth}px` }}
+    >
       <div className="sidebar-header">
         <button
           type="button"
@@ -164,6 +185,11 @@ export default function StudioSidebar({
           Ollama: {health?.ollama || "..."}
         </span>
       </div>
+      <div
+        className="sidebar-resizer"
+        onMouseDown={startResize}
+        title="Drag to resize sidebar"
+      />
     </aside>
   );
 }

@@ -22,6 +22,10 @@ class DocumentUploadResponse(BaseModel):
     status: str
 
 
+class YouTubeIngestRequest(BaseModel):
+    url: str = Field(..., min_length=8, max_length=500)
+
+
 class IngestionJobOut(BaseModel):
     job_id: str
     document_id: str
@@ -58,6 +62,9 @@ class CitationOut(BaseModel):
     asset_id: Optional[str] = None
     asset_url: Optional[str] = None
     structured_content: Optional[str] = None
+    start_seconds: Optional[float] = None
+    end_seconds: Optional[float] = None
+    source_url: Optional[str] = None
 
 
 class TraceMetadataOut(BaseModel):
@@ -71,6 +78,7 @@ class TraceMetadataOut(BaseModel):
     retrieval_grade: Optional[str] = None
     verification_status: str = "not_applicable"
     latency_ms: float = 0.0
+    confidence: Optional[int] = None
     candidate_scores: List[Dict[str, Any]] = Field(default_factory=list)
 
 
@@ -81,6 +89,7 @@ class ChatResponse(BaseModel):
     route: str
     retrieval_performed: bool
     abstention_reason: Optional[str] = None
+    confidence: Optional[int] = None
     trace: TraceMetadataOut
 
 

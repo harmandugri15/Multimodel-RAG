@@ -1,0 +1,14 @@
+{
+  "eval_queries": 5,
+  "dense_hit_at_3": 0.2,
+  "hybrid_hit_at_3": 0.2,
+  "rerank_hit_at_3": 0.2,
+  "dense_mrr_at_5": 0.2,
+  "hybrid_mrr_at_5": 0.2,
+  "rerank_mrr_at_5": 0.2,
+  "routing_accuracy": "4/4",
+  "summary_grading_ok": true,
+  "abstention_grading_ok": true,
+  "p50_latency_ms": 6109.0,
+  "p95_latency_ms": 9662.1
+}

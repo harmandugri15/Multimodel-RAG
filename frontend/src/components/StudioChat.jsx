@@ -37,12 +37,38 @@ export default function StudioChat({
   const [input, setInput] = useState("");
   const [copiedId, setCopiedId] = useState(null);
   const [openTraceId, setOpenTraceId] = useState(null);
+  const [showJumpLatest, setShowJumpLatest] = useState(false);
+  const scrollRef = useRef(null);
   const bottomRef = useRef(null);
+  const shouldAutoScrollRef = useRef(true);
+  const prevTurnCountRef = useRef(turns.length);
   const textareaRef = useRef(null);
   const fileRef = useRef(null);
 
+  function handleScroll() {
+    const el = scrollRef.current;
+    if (!el) return;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 90;
+    shouldAutoScrollRef.current = nearBottom;
+    setShowJumpLatest(!nearBottom);
+  }
+
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+    const el = scrollRef.current;
+    if (!el) return;
+    const addedTurn = turns.length > prevTurnCountRef.current;
+    prevTurnCountRef.current = turns.length;
+
+    if (addedTurn) {
+      shouldAutoScrollRef.current = true;
+      setShowJumpLatest(false);
+      el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+      return;
+    }
+
+    if (shouldAutoScrollRef.current) {
+      el.scrollTop = el.scrollHeight;
+    }
   }, [turns, isAnswering, stage]);
 
   function submit(raw) {
@@ -84,7 +110,7 @@ export default function StudioChat({
         type="file"
         multiple
         hidden
-        accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp"
+        accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.ogg,.flac,.mp4,.webm,.mov,.mkv"
         onChange={(e) => {
           if (e.target.files?.length) onAttachFiles(Array.from(e.target.files));
           e.target.value = "";
@@ -153,8 +179,8 @@ export default function StudioChat({
   }
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
-      <div className="messages-scroll">
+    <div style={{ position: "relative", display: "flex", flexDirection: "column", flex: 1, minHeight: 0 }}>
+      <div className="messages-scroll" ref={scrollRef} onScroll={handleScroll}>
         <div className="messages-inner">
           {turns.map((turn) => {
             const isWarn =
@@ -186,10 +212,26 @@ export default function StudioChat({
                     ) : (
                       <>
                         {turn.route && (
-                          <div className={`route-tag ${isWarn ? "warn" : ""}`}>
-                            {turn.abstentionReason
-                              ? `${turn.route} · INSUFFICIENT EVIDENCE`
-                              : turn.route}
+                          <div className="route-meta-row">
+                            <div className={`route-tag ${isWarn ? "warn" : ""}`}>
+                              {turn.abstentionReason
+                                ? `${turn.route} · INSUFFICIENT EVIDENCE`
+                                : turn.route}
+                            </div>
+                            {turn.confidence != null && (
+                              <span
+                                className={`confidence-pill ${
+                                  turn.confidence >= 75
+                                    ? "high"
+                                    : turn.confidence >= 45
+                                    ? "mid"
+                                    : "low"
+                                }`}
+                                title="Confidence derived from retrieval rerank scores & verification"
+                              >
+                                {turn.confidence}% confidence
+                              </span>
+                            )}
                           </div>
                         )}
 
@@ -315,7 +357,26 @@ export default function StudioChat({
         </div>
       </div>
 
-      <div className="composer-wrap">{composer}</div>
+      <div className="composer-wrap">
+        {showJumpLatest && (
+          <div style={{ display: "flex", justifyContent: "center", marginBottom: 8 }}>
+            <button
+              type="button"
+              className="jump-latest-btn"
+              onClick={() => {
+                const el = scrollRef.current;
+                if (!el) return;
+                shouldAutoScrollRef.current = true;
+                setShowJumpLatest(false);
+                el.scrollTo({ top: el.scrollHeight, behavior: "smooth" });
+              }}
+            >
+              Jump to latest
+            </button>
+          </div>
+        )}
+        {composer}
+      </div>
     </div>
   );
 }

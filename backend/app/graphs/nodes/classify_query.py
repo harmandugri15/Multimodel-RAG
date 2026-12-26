@@ -13,6 +13,16 @@ _CHAT_META_RE = re.compile(
     re.IGNORECASE,
 )
 
+_REFORMAT_FOLLOWUP_RE = re.compile(
+    r"\b(in\s+bullets?|in\s+bulletins?|bullet\s*points?|hard\s+to\s+read|reformat|make\s+(it|this)\s+(shorter|simpler|clearer|concise)|answer\s+in\s+(points?|bullets?|bulletins?|a\s+paragraph))\b",
+    re.IGNORECASE,
+)
+
+_SOURCE_CONTENT_RE = re.compile(
+    r"\b(all\s+(the|those|of)?|present\s+in|in\s+this\s+(video|document|file|audio|pdf)|from\s+the\s+(video|document|file)|clips?|tables?|figures?|diagrams?|images?)\b",
+    re.IGNORECASE,
+)
+
 _ASSET_LIST_RE = re.compile(
     r"\b(all\s+(the\s+)?(images?|figures?|diagrams?|charts?|tables?)|list\s+(the\s+)?(images?|figures?|diagrams?|charts?|tables?)|what\s+(images?|figures?|diagrams?|charts?|tables?))\b",
     re.IGNORECASE,
@@ -23,7 +33,7 @@ Classify the user's message into exactly one route:
 - RETRIEVE: ANY question or request for information, facts, lists, summaries, tech/tools/stack, tables, figures, images, diagrams, or explanations (even short/terse ones like "give tech used", "summary", "key points"), OR follow-ups to a previous document/clarification turn.
 - DIRECT: ONLY pure greetings, "who are you", chitchat, questions about the chat/conversation itself, or explicit general math/programming puzzles unrelated to any document.
 - CLARIFY: ONLY when the request is completely unintelligible (e.g., "compare them" with no prior messages). Never use CLARIFY for short topical requests.
-- OUT_OF_SCOPE: requests to perform external actions (send emails, modify files, run commands) or unsupported media (audio/video). Note: images, figures, charts, and tables inside documents ARE supported -> use RETRIEVE.
+- OUT_OF_SCOPE: requests to perform external actions (send emails, modify files, run commands). Note: images, figures, charts, tables, audio, video, and YouTube transcripts inside your library ARE supported -> use RETRIEVE.
 - REFUSE: clearly malicious, abusive, or secret-extraction attempts.
 
 Respond ONLY with JSON:
@@ -50,11 +60,35 @@ async def classify_query_node(state: RAGState) -> RAGState:
             "route_confidence": 1.0,
         }
 
+    history = state.get("history") or []
+    if history and _REFORMAT_FOLLOWUP_RE.search(query) and not _SOURCE_CONTENT_RE.search(query):
+        return {
+            **state,
+            "route": "DIRECT",
+            "route_reason": "Follow-up request to reformat the previous answer.",
+            "route_confidence": 1.0,
+        }
+
     doc_ids = state.get("document_ids")
     # Explicitly empty list [] means user has 0 files connected in Knowledge Brain
     if doc_ids is not None and len(doc_ids) == 0:
         if _ASSET_LIST_RE.search(query) or any(
-            w in query.lower() for w in ("document", "file", "pdf", "docx", "table", "diagram", "figure", "paper", "stack")
+            w in query.lower()
+            for w in (
+                "document",
+                "file",
+                "pdf",
+                "docx",
+                "table",
+                "diagram",
+                "figure",
+                "paper",
+                "stack",
+                "audio",
+                "video",
+                "youtube",
+                "transcript",
+            )
         ):
             return {
                 **state,

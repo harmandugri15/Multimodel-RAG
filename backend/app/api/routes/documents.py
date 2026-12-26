@@ -7,11 +7,12 @@ from fastapi.responses import FileResponse
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.schemas import DocumentOut, DocumentUploadResponse
+from app.api.schemas import DocumentOut, DocumentUploadResponse, YouTubeIngestRequest
 from app.cache.store import invalidate_tenant_cache
 from app.core.config import settings
 from app.core.database import Asset, Document, IngestionJob, get_db, new_id
 from app.core.security import UserContext, compute_sha256, get_user_context, validate_upload_file
+from app.ingestion.media import extract_youtube_id, fetch_youtube_title
 from app.ingestion.pipeline import run_ingestion_job
 from app.retrieval.qdrant_store import qdrant_store
 
@@ -86,6 +87,69 @@ async def upload_document(
         document_id=doc_id,
         job_id=job_id,
         filename=safe_name,
+        status="queued",
+    )
+
+
+@router.post("/documents/youtube", response_model=DocumentUploadResponse, status_code=status.HTTP_202_ACCEPTED)
+async def ingest_youtube_document(
+    req: YouTubeIngestRequest,
+    background_tasks: BackgroundTasks,
+    db: AsyncSession = Depends(get_db),
+    user: UserContext = Depends(get_user_context),
+):
+    video_id = extract_youtube_id(req.url)
+    if not video_id:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please provide a valid YouTube video URL (youtube.com/watch?v=... or youtu.be/...).",
+        )
+
+    checksum = f"youtube:{video_id}"
+    existing = await db.execute(
+        select(Document.document_id)
+        .where(Document.tenant_id == user.tenant_id, Document.checksum == checksum)
+        .limit(1)
+    )
+    if existing.scalar_one_or_none() is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="This YouTube video is already in your library.",
+        )
+
+    title = fetch_youtube_title(req.url, video_id)
+    display_name = f"{title} [YouTube]"
+    doc_id = new_id()
+    job_id = new_id()
+
+    doc = Document(
+        document_id=doc_id,
+        tenant_id=user.tenant_id,
+        owner_id=user.user_id,
+        filename=display_name,
+        mime_type="video/youtube",
+        storage_path=req.url.strip(),
+        checksum=checksum,
+        version=1,
+        status="queued",
+        permissions=user.roles,
+    )
+    job = IngestionJob(
+        job_id=job_id,
+        document_id=doc_id,
+        status="queued",
+        progress=0,
+        stage="queued",
+    )
+    db.add(doc)
+    db.add(job)
+    await db.commit()
+
+    background_tasks.add_task(run_ingestion_job, doc_id, job_id)
+    return DocumentUploadResponse(
+        document_id=doc_id,
+        job_id=job_id,
+        filename=display_name,
         status="queued",
     )
 

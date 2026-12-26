@@ -1,14 +1,23 @@
 import asyncio
+import re
 from typing import Any, Dict
 
 from app.core.config import settings
 from app.graphs.state import RAGState
 from app.retrieval.qdrant_store import qdrant_store
 
+_EXHAUSTIVE_RE = re.compile(
+    r"\b(all\s+(those|the|of)?|every|complete\s+list|full\s+list|summarize|summary|overview|not\s+all)\b",
+    re.IGNORECASE,
+)
+
 
 async def retrieve_node(state: RAGState) -> RAGState:
     """Layer 2: Hybrid dense + sparse Qdrant search with RRF across sub-queries."""
-    sub_queries = state.get("sub_queries") or [state.get("rewritten_query") or state["query_original"]]
+    raw_query = state["query_original"]
+    is_exhaustive = bool(_EXHAUSTIVE_RE.search(raw_query))
+    fetch_limit = 30 if is_exhaustive else settings.TOP_K_DENSE
+    sub_queries = state.get("sub_queries") or [state.get("rewritten_query") or raw_query]
     by_chunk_id: Dict[str, Dict[str, Any]] = {}
 
     for sq in sub_queries:
@@ -17,7 +26,7 @@ async def retrieve_node(state: RAGState) -> RAGState:
             sq,
             state["tenant_id"],
             state.get("document_ids"),
-            settings.TOP_K_DENSE,
+            fetch_limit,
         )
         for h in hits:
             existing = by_chunk_id.get(h.chunk_id)
@@ -35,7 +44,8 @@ async def retrieve_node(state: RAGState) -> RAGState:
                     "score": h.score,
                 }
 
-    candidates = sorted(by_chunk_id.values(), key=lambda x: x["score"], reverse=True)[:16]
+    max_candidates = 30 if is_exhaustive else 16
+    candidates = sorted(by_chunk_id.values(), key=lambda x: x["score"], reverse=True)[:max_candidates]
     return {
         **state,
         "candidates": candidates,

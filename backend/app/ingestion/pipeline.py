@@ -35,11 +35,18 @@ async def run_ingestion_job(document_id: str, job_id: str) -> None:
             doc.status = "processing"
             await db.commit()
             file_path = Path(doc.storage_path)
+            raw_storage_path = doc.storage_path
+            mime_type = doc.mime_type
             tenant_id = doc.tenant_id
             filename = doc.filename
 
         await _update_job(job_id, "processing", 15, "parsing")
-        parsed = await asyncio.to_thread(parse_document_sync, file_path, document_id)
+        if mime_type == "video/youtube":
+            from app.ingestion.media import parse_youtube_sync
+
+            parsed = await asyncio.to_thread(parse_youtube_sync, raw_storage_path, document_id)
+        else:
+            parsed = await asyncio.to_thread(parse_document_sync, file_path, document_id)
 
         # Optional VLM captioning for figures/images
         if settings.ENABLE_VLM_CAPTIONING:

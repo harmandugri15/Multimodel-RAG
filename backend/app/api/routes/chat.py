@@ -41,6 +41,40 @@ def _build_initial_state(req: ChatRequest, user: UserContext, request_id: str) -
     }
 
 
+def _compute_confidence(result: dict, citations: list, route: str) -> int:
+    """Compute a grounded 0-100 confidence score from retrieval scores, verification, and route."""
+    if result.get("abstention_reason"):
+        return 15
+    if route in {"REFUSE", "OUT_OF_SCOPE", "CLARIFY"}:
+        return 95
+    if route == "DIRECT":
+        rc = float(result.get("route_confidence", 0.9))
+        return max(60, min(99, round(rc * 100)))
+
+    # RETRIEVE route: combine top rerank score + mean citation score + verification status
+    scores = [float(c.score) for c in citations if c.score is not None]
+    if not scores:
+        scores = [
+            float(item.get("rerank_score", item.get("score", 0.0)))
+            for item in (result.get("reranked") or [])
+        ]
+    if not scores:
+        return 30
+
+    top_s = max(scores)
+    mean_s = sum(scores[:3]) / len(scores[:3])
+    if top_s >= 0.05:
+        raw = (0.7 * top_s + 0.3 * mean_s) * 100
+        conf = max(55, min(98, round(raw)))
+    else:
+        # Broad summary / cross-doc comparison where literal cross-encoder scores are small
+        conf = min(88, 64 + len(scores) * 4)
+
+    if result.get("verification_status") == "passed_with_cleanup":
+        conf = max(40, conf - 10)
+    return int(conf)
+
+
 def _to_chat_response(result: dict, request_id: str, latency_ms: float) -> ChatResponse:
     route = result.get("route", "RETRIEVE")
     citations = [CitationOut(**c) for c in (result.get("citations") or [])]
@@ -55,6 +89,8 @@ def _to_chat_response(result: dict, request_id: str, latency_ms: float) -> ChatR
         for item in reranked
     ]
 
+    confidence = _compute_confidence(result, citations, route)
+
     trace = TraceMetadataOut(
         request_id=request_id,
         route=route,
@@ -66,6 +102,7 @@ def _to_chat_response(result: dict, request_id: str, latency_ms: float) -> ChatR
         retrieval_grade=result.get("retrieval_grade"),
         verification_status=result.get("verification_status", "not_applicable"),
         latency_ms=round(latency_ms, 1),
+        confidence=confidence,
         candidate_scores=candidate_scores,
     )
 
@@ -76,6 +113,7 @@ def _to_chat_response(result: dict, request_id: str, latency_ms: float) -> ChatR
         route=route,
         retrieval_performed=(route == "RETRIEVE" and not result.get("cache_hit", False)),
         abstention_reason=result.get("abstention_reason"),
+        confidence=confidence,
         trace=trace,
     )
 

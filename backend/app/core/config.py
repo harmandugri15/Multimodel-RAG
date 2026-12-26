@@ -30,8 +30,26 @@ class Settings(BaseSettings):
     API_KEY_OPTIONAL: bool = True
     DEFAULT_TENANT_ID: str = "default"
     DEFAULT_USER_ID: str = "local-user"
-    MAX_UPLOAD_MB: int = 50
-    ALLOWED_EXTENSIONS: List[str] = [".pdf", ".docx", ".pptx", ".png", ".jpg", ".jpeg", ".webp"]
+    MAX_UPLOAD_MB: int = 200
+    ALLOWED_EXTENSIONS: List[str] = [
+        ".pdf",
+        ".docx",
+        ".pptx",
+        ".png",
+        ".jpg",
+        ".jpeg",
+        ".webp",
+        ".mp3",
+        ".wav",
+        ".m4a",
+        ".ogg",
+        ".flac",
+        ".mp4",
+        ".webm",
+        ".mov",
+        ".mkv",
+    ]
+    WHISPER_MODEL: str = "base"
 
     # Ollama LLM & Vision
     OLLAMA_BASE_URL: str = "http://localhost:11434"
@@ -54,7 +72,8 @@ class Settings(BaseSettings):
     TOP_K_DENSE: int = 12
     TOP_K_SPARSE: int = 12
     TOP_K_RERANK: int = 6
-    MAX_CONTEXT_TOKENS: int = 3500
+    TOP_K_RERANK_EXHAUSTIVE: int = 20
+    MAX_CONTEXT_TOKENS: int = 6500
     MAX_RETRIEVAL_RETRIES: int = 1
     RETRIEVAL_SCORE_THRESHOLD: float = 0.0001
     INDEX_VERSION: str = "v1"

@@ -68,6 +68,7 @@ export default function StudioSidebar({
   onSelectAllFiles,
   onClearFiles,
   onUploadFiles,
+  onAddYouTube,
   onReindexFile,
   onDeleteFile,
 }) {
@@ -172,6 +173,7 @@ export default function StudioSidebar({
           onSelectAllFiles={onSelectAllFiles}
           onClearFiles={onClearFiles}
           onUploadFiles={onUploadFiles}
+          onAddYouTube={onAddYouTube}
           onReindexFile={onReindexFile}
           onDeleteFile={onDeleteFile}
         />

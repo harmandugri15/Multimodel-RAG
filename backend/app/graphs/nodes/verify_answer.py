@@ -4,6 +4,29 @@ from app.core.database import AsyncSessionLocal
 from app.graphs.state import RAGState
 
 _CIT_PATTERN = re.compile(r"\[(C\d+)\]")
+_NUM_CIT_PATTERN = re.compile(r"\[(\d+)\]")
+
+
+def _filter_dynamic_citations(citations: list, answer: str) -> list:
+    """Keep only citations actually referenced in the answer, or top strong ones if un-cited."""
+    if not citations:
+        return []
+    cited_c_ids = set(_CIT_PATTERN.findall(answer))
+    cited_num_ids = {f"C{n}" for n in _NUM_CIT_PATTERN.findall(answer)}
+    used = cited_c_ids | cited_num_ids
+    matched = [c for c in citations if c.get("citation_id") in used]
+    if matched:
+        return matched
+
+    # No explicit [C#] markers in prose: keep top source, plus any secondary source >= 35% of top score
+    top_score = float(citations[0].get("score", 0.0))
+    if top_score > 0:
+        kept = [citations[0]]
+        for c in citations[1:3]:
+            if float(c.get("score", 0.0)) >= top_score * 0.35:
+                kept.append(c)
+        return kept
+    return citations[:2]
 
 
 async def verify_answer_node(state: RAGState) -> RAGState:
@@ -36,11 +59,15 @@ async def verify_answer_node(state: RAGState) -> RAGState:
         cleaned = _CIT_PATTERN.sub(
             lambda m: m.group(0) if m.group(1) in valid_ids else "", answer
         ).strip()
+        dynamic_citations = _filter_dynamic_citations(citations, cleaned)
         return {
             **state,
             "answer": cleaned,
+            "citations": dynamic_citations,
             "verification_status": "passed_with_cleanup",
         }
+
+    dynamic_citations = _filter_dynamic_citations(citations, answer)
 
     # Store in permission-aware cache (only standalone queries without prior history)
     if not state.get("history"):
@@ -54,7 +81,7 @@ async def verify_answer_node(state: RAGState) -> RAGState:
                 route=route,
                 payload={
                     "answer": answer,
-                    "citations": citations,
+                    "citations": dynamic_citations,
                     "abstention_reason": None,
                     "verification_status": "passed",
                 },
@@ -62,5 +89,6 @@ async def verify_answer_node(state: RAGState) -> RAGState:
 
     return {
         **state,
+        "citations": dynamic_citations,
         "verification_status": "passed",
     }

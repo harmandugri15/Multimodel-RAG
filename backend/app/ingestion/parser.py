@@ -51,8 +51,14 @@ def _merge_markdown_tables(prev_md: str, next_md: str) -> str:
 
 
 def parse_document_sync(file_path: Path, doc_id: str) -> ParsedDocument:
-    """Parse PDF, DOCX, PPTX, or standalone image using Docling."""
+    """Parse PDF, DOCX, PPTX, image, audio, or video."""
     suffix = file_path.suffix.lower()
+
+    # Handle audio and video files via faster-whisper
+    from app.ingestion.media import AUDIO_EXTENSIONS, VIDEO_EXTENSIONS, transcribe_media_sync
+
+    if suffix in AUDIO_EXTENSIONS or suffix in VIDEO_EXTENSIONS:
+        return transcribe_media_sync(file_path, doc_id)
 
     # Handle standalone image files directly
     if suffix in {".png", ".jpg", ".jpeg", ".webp"}:

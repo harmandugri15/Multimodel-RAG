@@ -14,6 +14,7 @@ import {
   streamAnswer,
   submitFeedback,
   uploadFile,
+  uploadYouTube,
 } from "./lib/api";
 
 const STORAGE_KEY = "studio_chats_v1";
@@ -142,6 +143,23 @@ function ChatWorkspace() {
     }
   }
 
+  async function handleAddYouTube(url) {
+    setUploading(true);
+    try {
+      const res = await uploadYouTube(url);
+      setJobs((prev) => ({
+        ...prev,
+        [res.document_id]: { status: "queued", progress: 5, stage: "queued" },
+      }));
+      pollJob(res.job_id);
+      await refreshAll();
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setUploading(false);
+    }
+  }
+
   async function handleReindexFile(file) {
     const res = await reindexFile(file.id);
     setJobs((prev) => ({
@@ -238,6 +256,7 @@ function ChatWorkspace() {
                 citations: resp.citations,
                 route: resp.route,
                 abstentionReason: resp.abstentionReason,
+                confidence: resp.confidence,
                 requestId: resp.requestId,
                 trace: resp.trace,
               }
@@ -305,6 +324,7 @@ function ChatWorkspace() {
           onSelectAllFiles={() => setSelectedFileIds(files.map((f) => f.id))}
           onClearFiles={() => setSelectedFileIds([])}
           onUploadFiles={handleUploadFiles}
+          onAddYouTube={handleAddYouTube}
           onReindexFile={handleReindexFile}
           onDeleteFile={handleDeleteFile}
         />

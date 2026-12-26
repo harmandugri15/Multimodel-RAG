@@ -10,12 +10,12 @@ _METADATA_QUERY_RE = re.compile(
 )
 
 _COMPARISON_QUERY_RE = re.compile(
-    r"\b(in common|similar|similarities|different|differences|differ|compare|comparison|contrast|both documents|these \d+ documents|two documents)\b",
+    r"\b(in common|similar|similarities|different|difference|differences|differ|compare|comparison|contrast|both documents|these \d+ documents|two documents)\b",
     re.IGNORECASE,
 )
 
 _ANALYTICAL_QUERY_RE = re.compile(
-    r"\b(viva|quiz|questions?\s+(can\s+be|to\s+be|framed|from)|interview|mcq|flashcards?|key\s+points|takeaways|explain|how\s+does)\b",
+    r"\b(viva|quiz|questions?\s+(can\s+be|to\s+be|framed|from)|interview|mcq|flashcards?|key\s+points|takeaways|explain|how\s+does|summarize|summary|overview|highlights?|gist|tl;?dr|what\s+is\s+(this|the\s+(video|audio|document|file))\s+about|covered|discussed|sub\s*-?topics?|topics?|chapters?|sections?|outline)\b",
     re.IGNORECASE,
 )
 
@@ -51,6 +51,31 @@ async def grade_retrieval_node(state: RAGState) -> RAGState:
             "retry_count": retry_count + 1,
         }
 
+    raw_query = state["query_original"]
+    query = state.get("rewritten_query") or raw_query
+    context_text = state.get("context_text") or ""
+
+    if _ANALYTICAL_QUERY_RE.search(raw_query) or _ANALYTICAL_QUERY_RE.search(query):
+        return {
+            **state,
+            "retrieval_grade": "SUFFICIENT",
+            "grade_reason": "Broad summary or analytical query with retrieved chunks present.",
+            "retry_count": retry_count,
+        }
+
+    distinct_docs = {
+        r.get("document_id") for r in reranked if r.get("document_id")
+    } or {
+        c.get("document_id") for c in (state.get("citations") or []) if c.get("document_id")
+    }
+    if (_COMPARISON_QUERY_RE.search(raw_query) or _COMPARISON_QUERY_RE.search(query)) and len(distinct_docs) >= 2:
+        return {
+            **state,
+            "retrieval_grade": "SUFFICIENT",
+            "grade_reason": "Retrieved evidence from multiple documents for cross-document comparison.",
+            "retry_count": retry_count,
+        }
+
     top_score = float(reranked[0].get("rerank_score", 0.0))
     if top_score < settings.RETRIEVAL_SCORE_THRESHOLD:
         return {
@@ -68,9 +93,6 @@ async def grade_retrieval_node(state: RAGState) -> RAGState:
             "grade_reason": f"Top rerank score ({top_score:.4f}) passed fast-path threshold.",
             "retry_count": retry_count,
         }
-
-    query = state.get("rewritten_query") or state["query_original"]
-    context_text = state.get("context_text") or ""
     if _METADATA_QUERY_RE.search(query) and "[Document Metadata & Asset Inventory]" in context_text:
         return {
             **state,

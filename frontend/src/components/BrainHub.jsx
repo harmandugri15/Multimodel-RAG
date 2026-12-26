@@ -6,9 +6,12 @@ import {
   Check,
   FileText,
   Image as ImageIcon,
+  MusicNote,
   Plus,
   Trash,
+  VideoCamera,
   X,
+  YoutubeLogo,
 } from "@phosphor-icons/react";
 
 const STAGE_LABELS = {
@@ -29,11 +32,13 @@ export default function BrainHub({
   onSelectAllFiles,
   onClearFiles,
   onUploadFiles,
+  onAddYouTube,
   onReindexFile,
   onDeleteFile,
 }) {
   const fileRef = useRef(null);
   const [modalOpen, setModalOpen] = useState(false);
+  const [ytUrl, setYtUrl] = useState("");
 
   const busyEntry = files
     .map((f) => ({ file: f, job: jobs[f.id] }))
@@ -139,7 +144,7 @@ export default function BrainHub({
         type="file"
         multiple
         hidden
-        accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp"
+        accept=".pdf,.docx,.pptx,.png,.jpg,.jpeg,.webp,.mp3,.wav,.m4a,.ogg,.flac,.mp4,.webm,.mov,.mkv"
         onChange={(e) => {
           if (e.target.files?.length) onUploadFiles(Array.from(e.target.files));
           e.target.value = "";
@@ -239,6 +244,30 @@ export default function BrainHub({
 
                 {/* Right Connected Device Cards */}
                 <div className="brain-device-grid">
+                  {onAddYouTube && (
+                    <form
+                      className="brain-yt-bar"
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        const trimmed = ytUrl.trim();
+                        if (!trimmed || uploading) return;
+                        onAddYouTube(trimmed);
+                        setYtUrl("");
+                      }}
+                    >
+                      <YoutubeLogo size={18} weight="duotone" className="brain-yt-icon" />
+                      <input
+                        type="url"
+                        value={ytUrl}
+                        onChange={(e) => setYtUrl(e.target.value)}
+                        placeholder="Paste YouTube video link (youtube.com/watch?v=... or youtu.be/...)"
+                        disabled={uploading}
+                      />
+                      <button type="submit" disabled={!ytUrl.trim() || uploading}>
+                        Add link
+                      </button>
+                    </form>
+                  )}
                   {files.length === 0 ? (
                     <div className="brain-modal-empty">
                       No documents uploaded yet. Click <strong>Add files</strong> or drop
@@ -278,7 +307,13 @@ export default function BrainHub({
                           </div>
 
                           <div className="huawei-device-icon">
-                            {isImg ? (
+                            {file.kind === "youtube" ? (
+                              <YoutubeLogo size={20} weight="duotone" />
+                            ) : file.kind === "audio" ? (
+                              <MusicNote size={20} weight="duotone" />
+                            ) : file.kind === "video" ? (
+                              <VideoCamera size={20} weight="duotone" />
+                            ) : isImg ? (
                               <ImageIcon size={20} weight="duotone" />
                             ) : (
                               <FileText size={20} weight="duotone" />
@@ -294,6 +329,8 @@ export default function BrainHub({
                                 ? `${STAGE_LABELS[job.stage] || job.stage} (${
                                     job.progress || 0
                                   }%)`
+                                : file.status === "failed"
+                                ? "Failed — click Re-index to retry"
                                 : `${(file.kind || "file").toUpperCase()} · ${
                                     file.pageCount || 1
                                   }p · ${file.chunkCount || 0} chunks`}

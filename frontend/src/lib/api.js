@@ -1,9 +1,10 @@
 export function inferFileKind(filename = "", mimeType = "") {
   const lower = filename.toLowerCase();
+  if (mimeType === "video/youtube" || lower.endsWith("[youtube]")) return "youtube";
   if (lower.endsWith(".pdf") || mimeType.includes("pdf")) return "pdf";
   if (/\.(png|jpe?g|webp|gif)$/.test(lower) || mimeType.startsWith("image/")) return "image";
-  if (/\.(mp3|wav|m4a|ogg)$/.test(lower) || mimeType.startsWith("audio/")) return "audio";
-  if (/\.(mp4|webm|mov)$/.test(lower) || mimeType.startsWith("video/")) return "video";
+  if (/\.(mp3|wav|m4a|ogg|flac)$/.test(lower) || mimeType.startsWith("audio/")) return "audio";
+  if (/\.(mp4|webm|mov|mkv)$/.test(lower) || mimeType.startsWith("video/")) return "video";
   return "pdf";
 }
 
@@ -32,6 +33,9 @@ export function adaptCitation(raw, index) {
     assetUrl: raw.asset_url || null,
     structuredContent: raw.structured_content || null,
     chunkType: raw.chunk_type || "text",
+    startSeconds: raw.start_seconds ?? null,
+    endSeconds: raw.end_seconds ?? null,
+    sourceUrl: raw.source_url || null,
   };
 }
 
@@ -67,6 +71,19 @@ export async function uploadFile(file) {
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || `Couldn't read ${file.name}. Check the file format and try again.`);
+  }
+  return res.json();
+}
+
+export async function uploadYouTube(url) {
+  const res = await fetch("/api/v1/documents/youtube", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Could not add YouTube video.");
   }
   return res.json();
 }
@@ -162,6 +179,7 @@ export async function streamAnswer(payload, callbacks = {}, signal) {
     citations,
     route: finalData.route,
     abstentionReason: finalData.abstention_reason,
+    confidence: finalData.confidence ?? finalData.trace?.confidence ?? null,
     trace: finalData.trace,
   };
 }
